@@ -105,14 +105,6 @@ export default class WavImporter extends GenericStudyImporter implements SignalS
         return worker
     }
 
-    // The interface declares this asynchronous because a format may have to fetch more of the file
-    // to find its header. This one is handed every byte it needs.
-    // eslint-disable-next-line @typescript-eslint/require-await
-    async readHeader (source: ArrayBuffer, _config?: unknown) {
-        this._readHeaderInfo(source)
-        return this._decoder.output
-    }
-
     async importFile (source: File | StudyFileContext, config?: ConfigReadUrl) {
         const file = (source as StudyFileContext).file || source as File
         if (this._isCalibrationRefused(file.name)) {
@@ -182,6 +174,14 @@ export default class WavImporter extends GenericStudyImporter implements SignalS
         }
         this._study.files.push(studyFile)
         return studyFile
+    }
+
+    // The interface declares this asynchronous because a format may have to fetch more of the file
+    // to find its header. This one is handed every byte it needs.
+    // eslint-disable-next-line @typescript-eslint/require-await
+    async readHeader (source: ArrayBuffer, _config?: unknown) {
+        this._readHeaderInfo(source)
+        return this._decoder.output
     }
 
     /**
